@@ -7,6 +7,7 @@ Personal + professional portfolio — static site on GitHub Pages.
 | Route | What |
 |-------|------|
 | `/` | Personal home page (about, photos, interests, hobbies) |
+| `/projects/` | Live projects, with links |
 | `/workprofile/` | Cybersecurity work portfolio (projects, CTFs, certs, timeline) |
 | `/date/` | Hidden dating page (not linked publicly) |
 

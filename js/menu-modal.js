@@ -13,16 +13,15 @@
   // Menu items configuration
   const menuItems = [
     { text: 'Home', link: getBasePath() + '', image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=400&h=200&auto=format&fit=crop' },
+    { text: 'Projects', link: getBasePath() + 'projects/', image: 'https://images.unsplash.com/photo-1517842645767-c639042777db?q=80&w=400&h=200&auto=format&fit=crop' },
     { text: 'Work', link: getBasePath() + 'workprofile/', image: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=400&h=200&auto=format&fit=crop' },
     { text: 'Interesting', link: getBasePath() + 'interesting/', image: 'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?q=80&w=400&h=200&auto=format&fit=crop' }
   ];
 
   function getBasePath() {
     const path = window.location.pathname;
-    if (path.includes('/workprofile/') || path.includes('/interesting/') || 
-        path.includes('/date/') || path.includes('/menu/')) {
-      return '../';
-    }
+    const nested = ['/workprofile', '/interesting', '/date', '/menu', '/projects'];
+    if (nested.some((part) => path.includes(part))) return '../';
     return '';
   }
 
