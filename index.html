@@ -4,405 +4,1024 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sarthak Agrawal</title>
-  <meta name="description" content="Puzzle solver, coffee snob, board game tactician, and someone who builds useful things for the internet.">
-  <meta name="theme-color" content="#FBF8F3">
-
+  <meta name="description" content="Puzzle solver, coffee snob, and someone who builds useful things for the internet.">
+  <meta name="theme-color" content="#F8FAFC" id="themeColor">
   <meta property="og:title" content="Sarthak Agrawal">
   <meta property="og:description" content="Puzzle solver, coffee snob, and builder of things.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/og-image.png">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <meta property="og:image" content="assets/photo.jpg">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --ink: #0F172A;
+      --muted: #475569;
+      --line: #E2E8F0;
+      --blue: #0284C7;
+      --blue-deep: #0369A1;
+      --blue-ink: #0C4A6E;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+      --sans: "Avenir Next", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    }
 
-  <link rel="stylesheet" href="css/reset.css">
-  <link rel="stylesheet" href="css/theme.css">
-  <link rel="stylesheet" href="css/home.css">
-  <link rel="stylesheet" href="css/menu-modal.css">
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body { margin: 0; overflow-x: hidden; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1.0625rem;
+      line-height: 1.6;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; height: auto; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    h1, h2, h3, p, figure { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+
+    .skip {
+      position: absolute;
+      left: 1rem;
+      top: -4rem;
+      z-index: 20;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 0.55rem 0.8rem;
+      border-radius: 999px;
+    }
+    .skip:focus { top: 0.75rem; }
+
+    :focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 3px;
+    }
+    .stage a:focus-visible {
+      position: relative;
+      z-index: 8;
+      background: var(--blue-ink);
+      color: var(--bg);
+      box-shadow: 0 0 0 3px var(--blue-ink);
+    }
+
+    ::selection { background: var(--blue); color: var(--bg); }
+
+    .section {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(1.35rem, 3.5vw, 2.4rem);
+      scroll-margin-top: 0.75rem;
+    }
+    .section__inner {
+      width: min(1080px, 100%);
+      margin-inline: auto;
+    }
+    .hero { justify-content: stretch; }
+    .hero__layout {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      width: min(1080px, 100%);
+      margin-inline: auto;
+    }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem 1.5rem;
+      flex-wrap: wrap;
+      padding-top: 0.35rem;
+    }
+    .logo {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.35rem;
+      letter-spacing: -0.03em;
+    }
+    .nav__links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.55rem 1.15rem;
+    }
+    .nav__links a {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+    .nav__links a:hover { color: var(--blue-deep); }
+
+    .hero__grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.7fr);
+      gap: clamp(1.5rem, 4vw, 4rem);
+      align-items: end;
+      margin-top: clamp(2.2rem, 7vh, 5rem);
+    }
+    .hero h1 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(4.4rem, 11vw, 8.4rem);
+      line-height: 0.84;
+      letter-spacing: -0.045em;
+    }
+    .hero h1 span { display: block; }
+    .hero h1 .is-italic { font-style: italic; }
+    .lede {
+      max-width: 22rem;
+      margin-top: 1.35rem;
+      font-size: clamp(1.25rem, 2vw, 1.65rem);
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+    }
+    .hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-top: 1.6rem;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 1.1rem;
+      margin-top: 1.35rem;
+    }
+    .meta li {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .portrait {
+      width: 100%;
+      height: min(62vh, 520px);
+      object-fit: cover;
+      object-position: center 18%;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+    }
+    figcaption {
+      margin-top: 0.75rem;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .scrollhint {
+      margin-top: auto;
+      padding-top: 2rem;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0.7rem 1.15rem;
+      border-radius: 999px;
+      border: 1px solid var(--ink);
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+      transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+    .btn--solid { background: var(--ink); color: var(--bg); }
+    @media (hover: hover) {
+      .btn:hover { transform: translate3d(0, -2px, 0); }
+      .btn--solid:hover { background: var(--blue-ink); border-color: var(--blue-ink); }
+      .btn--line:hover { background: var(--ink); color: var(--bg); }
+    }
+
+    h2 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(2.7rem, 6vw, 4.6rem);
+      line-height: 0.96;
+      letter-spacing: -0.035em;
+      max-width: 12ch;
+    }
+
+    .about__grid,
+    .close__grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.8fr;
+      gap: clamp(1.75rem, 4vw, 4rem);
+      align-items: start;
+    }
+    .pull {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 3.6vw, 3rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      max-width: 16ch;
+    }
+    .prose p {
+      margin-top: 1rem;
+      max-width: 42rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+    .prose strong { color: var(--ink); font-weight: 600; }
+    .facts { display: grid; gap: 0; }
+    .fact {
+      padding: 0.95rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .fact:last-child { border-bottom: 1px solid var(--line); }
+    .fact__k,
+    .now__k {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .fact__v {
+      display: block;
+      margin-top: 0.3rem;
+      font-family: var(--serif);
+      font-size: 1.45rem;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .now { margin-top: 1.75rem; }
+    .now__row {
+      display: grid;
+      grid-template-columns: 3rem minmax(0, 1fr);
+      gap: 0.85rem 1.1rem;
+      align-items: baseline;
+      padding: 1.15rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .now__row:last-child { border-bottom: 1px solid var(--line); }
+    .now__i {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .now__v {
+      margin-top: 0.15rem;
+      font-family: var(--serif);
+      font-size: clamp(1.7rem, 3vw, 2.15rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+    .now__d {
+      margin-top: 0.25rem;
+      color: var(--muted);
+      max-width: 46rem;
+    }
+
+    .interests {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem 2rem;
+      margin-top: 2rem;
+    }
+    .interest { padding-top: 0.9rem; border-top: 1px solid var(--line); }
+    .interest h3 {
+      margin: 0.35rem 0 0.45rem;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(1.7rem, 2.4vw, 2.15rem);
+      letter-spacing: -0.03em;
+    }
+    .interest p { color: var(--muted); font-size: 0.98rem; }
+
+    .close__copy {
+      margin-top: 1.1rem;
+      max-width: 36rem;
+      color: var(--muted);
+    }
+    .close__actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.5rem; }
+    .contact-list { margin-top: 0.4rem; }
+    .contact-list a {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      padding: 0.8rem 0;
+      border-top: 1px solid var(--line);
+      font-family: var(--serif);
+      font-size: clamp(1.55rem, 2.5vw, 2.05rem);
+      letter-spacing: -0.03em;
+    }
+    .contact-list li:last-child a { border-bottom: 1px solid var(--line); }
+    .contact-list span {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .contact-list a:hover { color: var(--blue-deep); }
+
+    .colophon {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+      flex-wrap: wrap;
+      margin-top: clamp(2rem, 6vh, 3.5rem);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .colophon a:hover { color: var(--ink); }
+
+    /* Pour layers sit above the scrolling page. The clipped copy
+       carries the same layout in light type, visible only in the liquid. */
+    .liquid,
+    .pour,
+    .invert {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+    .liquid {
+      z-index: 2;
+      overflow: hidden;
+    }
+    .liquid.is-soft { opacity: 0.5; }
+    .liquid__shift {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 0;
+      will-change: transform;
+    }
+    .liquid__body {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 180vh;
+      background: var(--blue-deep);
+    }
+    .liquid__shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(8, 47, 73, 0) 0%, rgba(8, 47, 73, 0.08) 16%, rgba(8, 47, 73, 0.5) 100%);
+    }
+    .wave {
+      position: absolute;
+      left: 0;
+      top: 0;
+      will-change: transform;
+      transform-origin: 0 0;
+    }
+    .wave svg { display: block; overflow: hidden; }
+    .wave__solid--back { fill: #075985; }
+    .wave__solid--front { fill: var(--blue-deep); }
+    .sheen-shift {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform: translate3d(0, 6px, 0);
+    }
+    .wave__sheen {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.62);
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .invert {
+      z-index: 3;
+      overflow: hidden;
+      visibility: hidden;
+      color: var(--bg);
+    }
+    .invert.is-on { visibility: visible; }
+    .invert__shift { will-change: transform; }
+    .invert,
+    .invert * {
+      color: var(--bg) !important;
+      background-color: transparent !important;
+      background-image: none !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+    }
+    .invert .btn--solid {
+      background-color: var(--bg) !important;
+      color: var(--blue-ink) !important;
+      border-color: var(--bg) !important;
+    }
+    .invert .btn--line { border-color: rgba(248, 250, 252, 0.78) !important; }
+    .invert * { border-color: rgba(248, 250, 252, 0.38) !important; }
+    .invert .btn--solid { border-color: var(--bg) !important; }
+
+    .pour { z-index: 5; opacity: 0; }
+    .spout {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 46px;
+      height: 11px;
+      margin-left: -23px;
+      background: var(--ink);
+      border-radius: 0 0 9px 9px;
+    }
+    .spout::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      width: 7px;
+      height: 7px;
+      margin-left: -3.5px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+    .stream {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      width: 2px;
+      height: 1px;
+      margin-left: -1px;
+      transform-origin: top center;
+      background: linear-gradient(180deg, rgba(224, 242, 254, 0.15), var(--blue) 18%, var(--blue));
+      box-shadow: 0 0 10px rgba(2, 132, 199, 0.45);
+      will-change: transform;
+    }
+    .splash {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 22px;
+      height: 7px;
+      margin-left: -11px;
+      border-radius: 50%;
+      background: rgba(2, 132, 199, 0.38);
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    @media (max-width: 800px) {
+      .nav { flex-direction: column; align-items: flex-start; gap: 0.85rem; }
+      .nav__links { justify-content: flex-start; }
+      .hero__grid,
+      .about__grid,
+      .close__grid,
+      .interests { grid-template-columns: 1fr; }
+      .hero h1 { font-size: clamp(3.5rem, 16vw, 5.4rem); }
+      .hero__photo { width: min(78%, 340px); justify-self: start; }
+      .portrait { height: min(40vh, 320px); }
+      .pull { max-width: 18ch; }
+      h2 { max-width: 14ch; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn { transition: none; }
+    }
+
+    @media print {
+      .liquid, .pour, .invert { display: none !important; }
+    }
+  </style>
 </head>
 <body>
-  <a href="#main" class="skip-link">Skip to content</a>
+  <a class="skip" href="#main">Skip to content</a>
 
-  <!-- Custom cursor -->
-  <div aria-hidden="true">
-    <div class="cursor__dot"></div>
-    <div class="cursor__ring"></div>
-  </div>
+  <div class="stage" id="stage">
+    <main id="main">
+      <section class="section hero" id="top">
+        <div class="hero__layout">
+          <header class="nav">
+            <a class="logo" href="#top">Sarthak.</a>
+            <nav class="nav__links" aria-label="Primary">
+              <a href="#about">About</a>
+              <a href="#now">Now</a>
+              <a href="#interests">Interests</a>
+              <a href="#work">Work</a>
+              <a href="projects/">Projects</a>
+              <a href="#contact">Contact</a>
+            </nav>
+          </header>
 
-  <!-- Soft gradient blobs -->
-  <div class="gradient-mesh" aria-hidden="true">
-    <div class="blob blob--1"></div>
-    <div class="blob blob--2"></div>
-    <div class="blob blob--3"></div>
-  </div>
-
-  <!-- Nav -->
-  <nav class="home-nav">
-    <div class="container">
-      <a href="#" class="home-nav__logo">Sarthak.</a>
-        <div class="home-nav__links">
-          <a href="#about" class="home-nav__link">about</a>
-          <a href="#gallery" class="home-nav__link">photos</a>
-          <a href="#interests" class="home-nav__link">interests</a>
-          <a href="#contact" class="home-nav__link">contact</a>
-          <a href="projects/" class="home-nav__link">projects</a>
+          <div class="hero__grid">
+            <div>
+              <p class="kicker">01 — Hello</p>
+              <h1>
+                <span>Sarthak</span>
+                <span class="is-italic">Agrawal</span>
+              </h1>
+              <p class="lede">I break systems to understand them. I build them to last.</p>
+              <div class="hero__actions">
+                <a class="btn btn--solid" href="#about">Get to know me</a>
+                <a class="btn btn--line" href="workprofile/">See my work</a>
+              </div>
+              <ul class="meta">
+                <li>Cybersecurity</li>
+                <li>Puzzles</li>
+                <li>Pour-over</li>
+              </ul>
+            </div>
+            <figure class="hero__photo">
+              <img
+                class="portrait"
+                src="assets/photo.jpg"
+                alt="Sarthak Agrawal, smiling, seated outdoors"
+                width="1792"
+                height="2390"
+                fetchpriority="high"
+              >
+              <figcaption>Still curious after the fourth cup</figcaption>
+            </figure>
+          </div>
+          <p class="scrollhint">Scroll — the glass fills</p>
         </div>
-    </div>
-  </nav>
+      </section>
 
-  <main id="main">
-
-    <!-- ===== HERO ===== -->
-    <section class="home-hero">
-      <div class="container">
-        <div class="home-hero__text">
-          <span class="home-hero__wave">hey there 👋</span>
-          <h1 class="home-hero__name">
-            I'm <span class="accent">Sarthak</span><br>Agrawal
-          </h1>
-          <p class="home-hero__desc">
-            I break systems to understand them. I build them to last.
-          </p>
-          <div class="home-hero__meta">
-            <span>🚀 Always solving</span>
-            <span>💡 Tech enthusiast</span>
-          </div>
-          <div class="home-hero__cta">
-            <a href="#about" class="btn btn--primary magnetic">get to know me</a>
-            <a href="workprofile/" class="btn btn--outline magnetic">see my work →</a>
-          </div>
-        </div>
-
-        <div class="home-hero__photo" data-parallax="-0.06">
-          <div class="home-hero__photo-frame">
-            <img
-              src="assets/photo.jpg"
-              alt="Sarthak Agrawal"
-              width="400" height="533"
-              onerror="this.remove()"
-              loading="eager"
-            >
-          </div>
-          <div class="home-hero__float home-hero__float--top">☕ 4th cup today</div>
-          <div class="home-hero__float home-hero__float--bottom">🎵 Ghazals & chill</div>
-
-          <!-- Rotating scroll badge -->
-          <div class="rotating-badge" aria-hidden="true">
-            <svg class="rotating-badge__text" viewBox="0 0 100 100">
-              <defs>
-                <path id="circle" d="M 50,50 m -37,0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"/>
-              </defs>
-              <text font-size="9.5" font-family="Inter, sans-serif" font-weight="600" fill="#1A1A2E" letter-spacing="3">
-                <textPath href="#circle">SCROLL · EXPLORE · DISCOVER · </textPath>
-              </text>
-            </svg>
-            <span class="rotating-badge__icon">↓</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="home-hero__scroll" aria-hidden="true">
-        scroll
-        <div class="home-hero__scroll-line"></div>
-      </div>
-    </section>
-
-    <!-- ===== MARQUEE ===== -->
-    <div class="home-marquee" aria-hidden="true">
-      <div class="home-marquee__track">
-        <span class="home-marquee__item">traveler <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">puzzle solver <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">coffee enthusiast <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">board game nerd <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">sci-fi reader <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">amateur chef <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">morning bird <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">traveler <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">puzzle solver <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">coffee enthusiast <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">board game nerd <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">sci-fi reader <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">amateur chef <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">morning bird <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">traveler <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">puzzle solver <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">coffee enthusiast <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">board game nerd <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">sci-fi reader <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">amateur chef <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">morning bird <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">traveler <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">puzzle solver <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">coffee enthusiast <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">board game nerd <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">sci-fi reader <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">amateur chef <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">morning bird <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">traveler <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">puzzle solver <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">coffee enthusiast <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">board game nerd <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">sci-fi reader <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">amateur chef <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">morning bird <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">traveler <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">puzzle solver <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">coffee enthusiast <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">board game nerd <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">sci-fi reader <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">amateur chef <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">morning bird <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">traveler <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">puzzle solver <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">coffee enthusiast <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">board game nerd <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">sci-fi reader <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">amateur chef <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">morning bird <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">traveler <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">puzzle solver <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">coffee enthusiast <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">board game nerd <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">sci-fi reader <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">amateur chef <span class="home-marquee__dot"></span></span>
-        <span class="home-marquee__item">morning bird <span class="home-marquee__dot"></span></span>
-      </div>
-    </div>
-
-    <!-- ===== ABOUT ===== -->
-    <section id="about" class="home-section">
-      <div class="container">
-        <p class="home-section__label reveal">get to know me</p>
-        <h2 class="home-section__title reveal">A bit about me</h2>
-
-        <div class="home-about__grid">
-          <div class="home-about__text reveal glass-panel" style="padding: 2.5rem; border-radius: 20px;">
-            <p>
-              I grew up taking things apart to see how they worked — clocks, radios,
-              my parents' patience. That curiosity never left; it just moved to
-              <strong>computers, puzzles, and figuring out why things break.</strong>
-            </p>
-            <p>
-              By day I work in <em>cybersecurity</em> — finding vulnerabilities, building
-              tools, and making systems safer. But that's only one chapter. Outside of work,
-              I'm someone who gets unreasonably excited about a random trip, new tech innovations,
-              and makes reels like they're going to change the world.
-            </p>
-            <p>
-              I believe the best conversations happen over food, the best ideas come
-              from unexpected places, and the best people are the ones who stay curious.
-              <strong>If you're reading this, you might be one of them.</strong>
-            </p>
-          </div>
-
-          <div class="home-about__sidebar stagger">
-            <div class="about-card reveal">
-              <div class="about-card__emoji">🎵</div>
-              <div class="about-card__label">Listening to</div>
-              <div class="about-card__value">
-                <span class="music-bars" aria-hidden="true">
-                  <span></span><span></span><span></span><span></span>
-                </span>
-                Hosh Walon Ko Khabar Kya 🎼🎶
+      <section class="section" id="about">
+        <div class="section__inner">
+          <p class="kicker">02 — About</p>
+          <div class="about__grid">
+            <div>
+              <p class="pull">I grew up taking things apart to see how they worked.</p>
+              <div class="prose">
+                <p>Clocks, radios, my parents' patience. That curiosity never left. It just moved to <strong>computers, puzzles, and figuring out why things break.</strong></p>
+                <p>By day I work in cybersecurity — finding vulnerabilities, building tools, and making systems safer. Outside of that I get unreasonably excited about a random trip, a new piece of tech, and a reel that probably will not change the world.</p>
+                <p>The best conversations happen over food, the best ideas come from unexpected places, and the best people stay curious. <strong>If you're reading this, you might be one of them.</strong></p>
               </div>
             </div>
-            <div class="about-card reveal">
-              <div class="about-card__emoji">☕</div>
-              <div class="about-card__label">Coffee today</div>
-              <div class="about-card__value" style="font-family:var(--font-mono);color:var(--accent-amber)">████░ 4/5</div>
+            <ul class="facts">
+              <li class="fact">
+                <span class="fact__k">Listening</span>
+                <span class="fact__v">Hosh Walon Ko Khabar Kya</span>
+              </li>
+              <li class="fact">
+                <span class="fact__k">Coffee today</span>
+                <span class="fact__v">Four of five</span>
+              </li>
+              <li class="fact">
+                <span class="fact__k">Personality</span>
+                <span class="fact__v">INTP who hosts like an ENFJ</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="now">
+        <div class="section__inner">
+          <p class="kicker">03 — Right now</p>
+          <h2>What I'm up to</h2>
+          <div class="now">
+            <article class="now__row">
+              <span class="now__i">01</span>
+              <div>
+                <p class="now__k">Reading</p>
+                <p class="now__v">Agentic AI</p>
+                <p class="now__d">Can't keep up with the pace, and I keep trying anyway.</p>
+              </div>
+            </article>
+            <article class="now__row">
+              <span class="now__i">02</span>
+              <div>
+                <p class="now__k">Listening</p>
+                <p class="now__v">Ghazals</p>
+                <p class="now__d">Tum Ko Dekha To Yeh Khayal Aaya — Jagjit Singh.</p>
+              </div>
+            </article>
+            <article class="now__row">
+              <span class="now__i">03</span>
+              <div>
+                <p class="now__k">Watching</p>
+                <p class="now__v">Dhurandhar</p>
+                <p class="now__d">The fourth time through. Still not the last.</p>
+              </div>
+            </article>
+            <article class="now__row">
+              <span class="now__i">04</span>
+              <div>
+                <p class="now__k">Building</p>
+                <p class="now__v">This website</p>
+                <p class="now__d">And a custom fuzzer in Rust, slowly.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="interests">
+        <div class="section__inner">
+          <p class="kicker">04 — Interests</p>
+          <h2>What makes me tick</h2>
+          <div class="interests">
+            <article class="interest">
+              <p class="now__k">01</p>
+              <h3>Board games</h3>
+              <p>Strategy and a little deception. Coup, Secret Hitler — if there's a bluff, I'm in.</p>
+            </article>
+            <article class="interest">
+              <p class="now__k">02</p>
+              <h3>Coffee</h3>
+              <p>Pour-over, or we can't be friends. Currently stuck on Ethiopian single-origin light roasts.</p>
+            </article>
+            <article class="interest">
+              <p class="now__k">03</p>
+              <h3>Cooking</h3>
+              <p>Kitchen experiments that mostly work. The fire extinguisher has had a quiet year.</p>
+            </article>
+            <article class="interest">
+              <p class="now__k">04</p>
+              <h3>Reels</h3>
+              <p>I watch them, and I make them, with more confidence than the edit usually deserves.</p>
+            </article>
+            <article class="interest">
+              <p class="now__k">05</p>
+              <h3>Travel</h3>
+              <p>Good food and a loose plan. The best trips are the ones that fall apart on purpose.</p>
+            </article>
+            <article class="interest">
+              <p class="now__k">06</p>
+              <h3>Puzzles</h3>
+              <p>Logic puzzles for fun. CTFs are the same habit, with bragging rights attached.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="work">
+        <div class="section__inner">
+          <div class="close__grid">
+            <div>
+              <p class="kicker">05 — Work</p>
+              <h2>Curious what I do for a living?</h2>
+              <p class="close__copy">I'm a security engineer — pentesting, tool building, CTF competing, and making the internet slightly less broken.</p>
+              <div class="close__actions">
+                <a class="btn btn--solid" href="workprofile/">Work profile</a>
+                <a class="btn btn--line" href="projects/">Projects</a>
+              </div>
             </div>
-            <div class="about-card reveal">
-              <div class="about-card__emoji">🧠</div>
-              <div class="about-card__label">Personality</div>
-              <div class="about-card__value">INTP who pretends to be an ENFJ at parties</div>
+            <div id="contact">
+              <p class="kicker">Say hello</p>
+              <h2>Let's be friends.</h2>
+              <p class="close__copy">Or at least internet acquaintances.</p>
+              <ul class="contact-list">
+                <li><a href="mailto:agrawalsarthak128@gmail.com">Email <span>Mail</span></a></li>
+                <li><a href="https://github.com/SarthakAgr128" target="_blank" rel="noopener noreferrer">GitHub <span>↗</span></a></li>
+                <li><a href="https://www.linkedin.com/in/sarthakagr128/" target="_blank" rel="noopener noreferrer">LinkedIn <span>↗</span></a></li>
+                <li><a href="https://instagram.com/_sarthak_agr" target="_blank" rel="noopener noreferrer">Instagram <span>↗</span></a></li>
+              </ul>
             </div>
           </div>
+          <footer class="colophon">
+            <p>© 2026 Sarthak Agrawal · curiosity and too much Diet Coke</p>
+            <p><a href="interesting/">Something interesting</a></p>
+          </footer>
         </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="liquid" id="liquid" aria-hidden="true">
+    <div class="liquid__shift" id="liquidShift">
+      <div class="liquid__body" id="liquidBody">
+        <div class="liquid__shade"></div>
       </div>
-    </section>
-
-    <!-- ===== MEMORY CARD STACK (scroll-driven) ===== -->
-    <section class="memories">
-      <div class="memories__sticky">
-        <div class="memories__heading">
-          <p class="home-section__label">scroll through</p>
-          <h2 class="home-section__title" style="margin-bottom:1.5rem">Moments &amp; Memories</h2>
-        </div>
-        <div class="memories__stack">
-          <div class="memory-card">
-            <div class="memory-card__photo"><img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80" alt="Sunset" style="width:100%;height:100%;object-fit:cover;border-radius:18px 18px 0 0"></div>
-            <p class="memory-card__caption">"That time the sunset was ridiculous"</p>
-          </div>
-          <div class="memory-card">
-            <div class="memory-card__photo"><img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=600&q=80" alt="Travel snap" style="width:100%;height:100%;object-fit:cover;border-radius:18px 18px 0 0"></div>
-            <p class="memory-card__caption">"Getting lost is just unplanned exploring"</p>
-          </div>
-          <div class="memory-card">
-            <div class="memory-card__photo"><img src="https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?auto=format&fit=crop&w=600&q=80" alt="With friends" style="width:100%;height:100%;object-fit:cover;border-radius:18px 18px 0 0"></div>
-            <p class="memory-card__caption">"Board game night. I won. Obviously."</p>
-          </div>
-          <div class="memory-card">
-            <div class="memory-card__photo"><img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80" alt="Cooking moment" style="width:100%;height:100%;object-fit:cover;border-radius:18px 18px 0 0"></div>
-            <p class="memory-card__caption">"It tasted better than it looked, I promise"</p>
-          </div>
-          <div class="memory-card">
-            <div class="memory-card__photo"><img src="https://images.unsplash.com/photo-1504150558240-0b4fd8946624?auto=format&fit=crop&w=600&q=80" alt="Adventure" style="width:100%;height:100%;object-fit:cover;border-radius:18px 18px 0 0"></div>
-            <p class="memory-card__caption">"Every good story starts with 'so anyway…'"</p>
-          </div>
-        </div>
+      <div class="wave" id="waveBack">
+        <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="gradBack" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="140">
+              <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.4"/>
+              <stop offset="42%" stop-color="#0284C7" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#0284C7" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path class="wave__solid wave__solid--back"></path>
+          <path class="wave__tint" fill="url(#gradBack)"></path>
+        </svg>
       </div>
-    </section>
-
-
-
-    <!-- ===== CURRENTLY ===== -->
-    <section class="home-section">
-      <div class="container">
-        <p class="home-section__label reveal">right now</p>
-        <h2 class="home-section__title reveal">What I'm up to</h2>
-        <div class="currently__grid stagger">
-          <div class="currently__item reveal">
-            <div class="currently__icon">📖</div>
-            <div class="currently__label">Reading</div>
-            <div class="currently__value">Agentic AI</div>
-            <div class="currently__detail">Can't cope up with the fast pace of AI, no matter how hard I try</div>
-          </div>
-          <div class="currently__item reveal">
-            <div class="currently__icon">🎵</div>
-            <div class="currently__label">Listening</div>
-            <div class="currently__value">Ghazals</div>
-            <div class="currently__detail">Tum Ko Dekha To Yeh Khayal Aaya - Jagjit Singh</div>
-          </div>
-          <div class="currently__item reveal">
-            <div class="currently__icon">🎬</div>
-            <div class="currently__label">Watching</div>
-            <div class="currently__value">Dhurandhar - The Revenge</div>
-            <div class="currently__detail">Watching it for the 4th time</div>
-          </div>
-          <div class="currently__item reveal">
-            <div class="currently__icon">🔨</div>
-            <div class="currently__label">Building</div>
-            <div class="currently__value">This website</div>
-            <div class="currently__detail">And a custom fuzzer in Rust (slowly)</div>
-          </div>
+      <div class="wave" id="waveFront">
+        <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="gradFront" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="140">
+              <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.55"/>
+              <stop offset="30%" stop-color="#0284C7" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="#0284C7" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path class="wave__solid wave__solid--front"></path>
+          <path class="wave__tint" fill="url(#gradFront)"></path>
+        </svg>
+        <div class="sheen-shift">
+          <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path class="wave__sheen"></path>
+          </svg>
         </div>
-      </div>
-    </section>
-
-    <!-- ===== HORIZONTAL SCROLL INTERESTS ===== -->
-    <section id="interests" class="horizontal-scroll-section" style="overflow: hidden; background: var(--bg-surface-solid); padding: 5rem 0;">
-      <div class="container" style="margin-bottom: 2rem;">
-        <p class="home-section__label reveal">what makes me tick</p>
-        <h2 class="home-section__title reveal" style="margin-bottom: 0;">Interests & Hobbies</h2>
-      </div>
-      <div class="horizontal-scroll-container" style="display: flex; width: max-content; padding-left: clamp(1.25rem, 4vw, 2rem);">
-        
-        <div class="horizontal-scroll-panel glass-panel" style="flex: 0 0 auto; width: min(80vw, 400px); margin-right: 2rem; display: flex; flex-direction: column; justify-content: center; padding: 2.5rem; border-radius: 1.5rem;">
-          <div style="font-size: 3rem; margin-bottom: 1rem;" class="liquid-bounce">🎲</div>
-          <h3 style="font-size: 2rem; font-family: var(--font-serif); margin-bottom: 1rem;">Board Games</h3>
-          <p style="font-size: 1.1rem; color: var(--text-secondary); line-height: 1.6;">Strategy games with deception mechanics are my weakness. Coup, Secret Hitler — you name it.</p>
-        </div>
-
-        <div class="horizontal-scroll-panel glass-panel" style="flex: 0 0 auto; width: min(80vw, 400px); margin-right: 2rem; display: flex; flex-direction: column; justify-content: center; padding: 2.5rem; border-radius: 1.5rem;">
-          <div style="font-size: 3rem; margin-bottom: 1rem;" class="liquid-bounce">☕</div>
-          <h3 style="font-size: 2rem; font-family: var(--font-serif); margin-bottom: 1rem;">Coffee</h3>
-          <p style="font-size: 1.1rem; color: var(--text-secondary); line-height: 1.6;">Pour-over or we can't be friends. Currently obsessed with Ethiopian single-origin light roasts.</p>
-        </div>
-
-        <div class="horizontal-scroll-panel glass-panel" style="flex: 0 0 auto; width: min(80vw, 400px); margin-right: 2rem; display: flex; flex-direction: column; justify-content: center; padding: 2.5rem; border-radius: 1.5rem;">
-          <div style="font-size: 3rem; margin-bottom: 1rem;" class="liquid-bounce">🍳</div>
-          <h3 style="font-size: 2rem; font-family: var(--font-serif); margin-bottom: 1rem;">Cooking</h3>
-          <p style="font-size: 1.1rem; color: var(--text-secondary); line-height: 1.6;">Kitchen experiments that are mostly successful. Only needed the fire extinguisher twice this year.</p>
-        </div>
-
-        <div class="horizontal-scroll-panel glass-panel" style="flex: 0 0 auto; width: min(80vw, 400px); margin-right: 2rem; display: flex; flex-direction: column; justify-content: center; padding: 2.5rem; border-radius: 1.5rem;">
-          <div style="font-size: 3rem; margin-bottom: 1rem;" class="liquid-bounce">📚</div>
-          <h3 style="font-size: 2rem; font-family: var(--font-serif); margin-bottom: 1rem;">Reels</h3>
-          <p style="font-size: 1.1rem; color: var(--text-secondary); line-height: 1.6;">Instagram reels and YouTube shorts. I love to watch and make them.</p>
-        </div>
-
-        <div class="horizontal-scroll-panel glass-panel" style="flex: 0 0 auto; width: min(80vw, 400px); margin-right: 2rem; display: flex; flex-direction: column; justify-content: center; padding: 2.5rem; border-radius: 1.5rem;">
-          <div style="font-size: 3rem; margin-bottom: 1rem;" class="liquid-bounce">🌏</div>
-          <h3 style="font-size: 2rem; font-family: var(--font-serif); margin-bottom: 1rem;">Travel</h3>
-          <p style="font-size: 1.1rem; color: var(--text-secondary); line-height: 1.6;">Chasing good food and interesting history. The best trips are the ones where the plan falls apart.</p>
-        </div>
-
-        <div class="horizontal-scroll-panel glass-panel" style="flex: 0 0 auto; width: min(80vw, 400px); padding-right: clamp(1.25rem, 4vw, 2rem); display: flex; flex-direction: column; justify-content: center; padding: 2.5rem; border-radius: 1.5rem;">
-          <div style="font-size: 3rem; margin-bottom: 1rem;" class="liquid-bounce">🧩</div>
-          <h3 style="font-size: 2rem; font-family: var(--font-serif); margin-bottom: 1rem;">Puzzles</h3>
-          <p style="font-size: 1.1rem; color: var(--text-secondary); line-height: 1.6;">I solve logic puzzles for fun. Yes, for fun. CTFs are just puzzles with bragging rights.</p>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ===== WORK CTA ===== -->
-    <section class="home-section">
-      <div class="work-cta">
-        <div class="container">
-          <p class="home-section__label reveal">the professional side</p>
-          <h2 class="work-cta__title reveal">Curious what I do for a living?</h2>
-          <p class="work-cta__desc reveal">
-            I'm a security engineer by profession — pentesting, tool building, CTF competing,
-            and making the internet slightly less broken.
-          </p>
-          <a href="workprofile/" class="btn btn--primary magnetic reveal">see my work profile →</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== CONTACT ===== -->
-    <section id="contact" class="home-contact">
-      <div class="container">
-        <h2 class="home-contact__title reveal">Let's be friends.</h2>
-        <p class="home-contact__subtitle reveal">Or at least internet acquaintances.</p>
-        <div class="home-contact__links reveal">
-          <a href="mailto:agrawalsarthak128@gmail.com" class="home-contact__link magnetic" data-copy="agrawalsarthak128@gmail.com" aria-label="Copy email">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
-            Email
-          </a>
-          <a href="https://github.com/SarthakAgr128" class="home-contact__link magnetic" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-            GitHub
-          </a>
-          <a href="https://www.linkedin.com/in/sarthakagr128/" class="home-contact__link magnetic" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-            LinkedIn
-          </a>
-          <a href="https://twitter.com" class="home-contact__link magnetic" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-            Twitter
-          </a>
-          <a href="https://instagram.com/_sarthak_agr" class="home-contact__link magnetic" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>
-            Instagram
-          </a>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <footer class="home-footer mega-footer">
-    <div class="container mega-footer__inner">
-      <!-- ===== INTERESTING TEASER ===== -->
-      <div class="home-section rabbit-hole-section" role="region" aria-label="Rabbit hole">
-        <p class="home-section__label" style="color: var(--accent-coral);">rabbit hole</p>
-        <h2 class="home-section__title magnetic-text">Want to see something interesting?</h2>
-        <a href="interesting/" class="btn magnetic red-pill-btn">take the red pill</a>
-        <p class="home-footer__text">&copy; 2026 Sarthak Agrawal · made with curiosity and too much Diet Coke</p>
       </div>
     </div>
-  </footer>
+  </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-  <script src="js/effects.js"></script>
-  <script src="js/home.js"></script>
-  <script src="js/menu-modal.js"></script>
+  <div class="invert" id="invert" aria-hidden="true">
+    <div class="invert__shift" id="invertShift"></div>
+  </div>
+
+  <div class="pour" id="pour" aria-hidden="true">
+    <div class="spout"></div>
+    <div class="stream" id="stream"></div>
+    <div class="splash" id="splash"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var clipOK = window.CSS && CSS.supports && (
+        CSS.supports("clip-path", "path('M0 0 L1 0 L1 1 Z')") ||
+        CSS.supports("clip-path", 'path("M0 0 L1 0 L1 1 Z")')
+      );
+
+      var stage = document.getElementById("stage");
+      var liquid = document.getElementById("liquid");
+      var liquidShift = document.getElementById("liquidShift");
+      var liquidBody = document.getElementById("liquidBody");
+      var invert = document.getElementById("invert");
+      var invertShift = document.getElementById("invertShift");
+      var pour = document.getElementById("pour");
+      var stream = document.getElementById("stream");
+      var splash = document.getElementById("splash");
+      var theme = document.getElementById("themeColor");
+
+      var clone = stage.cloneNode(true);
+      clone.removeAttribute("id");
+      clone.querySelectorAll("[id]").forEach(function (node) { node.removeAttribute("id"); });
+      clone.querySelectorAll(".skip").forEach(function (node) { node.remove(); });
+      clone.querySelectorAll("a, button").forEach(function (node) { node.tabIndex = -1; });
+      invertShift.appendChild(clone);
+      invert.inert = true;
+
+      var waves = [
+        {
+          root: document.getElementById("waveBack"),
+          wavelength: 640,
+          phase: 0.4,
+          speed: 30,
+          base: 16,
+          gain: 30,
+          travel: 30
+        },
+        {
+          root: document.getElementById("waveFront"),
+          wavelength: 390,
+          phase: 2.35,
+          speed: 56,
+          base: 11,
+          gain: 22,
+          travel: 140,
+          sheen: true
+        }
+      ];
+
+      waves.forEach(function (wave) {
+        wave.svg = wave.root.querySelector("svg");
+        wave.solid = wave.root.querySelector(".wave__solid");
+        wave.tint = wave.root.querySelector(".wave__tint");
+        wave.grad = wave.root.querySelector("linearGradient");
+        wave.tx = 0;
+        wave.useAmp = wave.base;
+        if (wave.sheen) {
+          wave.sheenSvg = wave.root.querySelector(".sheen-shift svg");
+          wave.sheenPath = wave.root.querySelector(".wave__sheen");
+        }
+      });
+
+      var maxScroll = 1;
+      var fill = 0;
+      var velocity = 0;
+      var slosh = 0;
+      var lastY = window.scrollY;
+      var lastT = performance.now();
+      var themed = false;
+      var running = true;
+
+      function scale() {
+        return window.innerWidth < 740 ? 0.74 : 1;
+      }
+
+      function measure() {
+        var root = document.documentElement;
+        maxScroll = Math.max(1, root.scrollHeight - root.clientHeight);
+      }
+
+      function sizeSvg(svg, width, height) {
+        svg.setAttribute("width", String(width));
+        svg.setAttribute("height", String(height));
+        svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+      }
+
+      function waveGeometry(wavelength, phase, amp, depth, repeats) {
+        var width = wavelength * repeats;
+        var step = 12;
+        var count = Math.ceil(width / step);
+        var closed = "";
+        var open = "";
+        var i, x, y, s, cmd;
+        for (i = 0; i <= count; i++) {
+          x = (i / count) * width;
+          s = Math.sin((x / wavelength) * Math.PI * 2 + phase);
+          y = 4 + amp + s * amp;
+          cmd = (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(2);
+          closed += cmd;
+          open += cmd;
+        }
+        closed += "L" + width.toFixed(1) + " " + depth.toFixed(1) + "L0 " + depth.toFixed(1) + "Z";
+        return { closed: closed, open: open, width: width };
+      }
+
+      function ensure(wave, amp, pad) {
+        var ampKey = Math.round(amp * 2) / 2;
+        var repeats = Math.ceil(window.innerWidth / wave.wavelength) + 2;
+        var depth = Math.ceil(pad + ampKey + 164);
+        if (wave.geo && wave.geo.ampKey === ampKey && wave.geo.repeats === repeats && wave.geo.depth === depth) {
+          return;
+        }
+        var geo = waveGeometry(wave.wavelength, wave.phase, ampKey, depth, repeats);
+        wave.solid.setAttribute("d", geo.closed);
+        wave.tint.setAttribute("d", geo.closed);
+        sizeSvg(wave.svg, geo.width, depth);
+        if (wave.grad) {
+          wave.grad.setAttribute("y1", "0");
+          wave.grad.setAttribute("y2", String(Math.ceil(ampKey * 2 + 40)));
+        }
+        if (wave.sheenPath) {
+          wave.sheenPath.setAttribute("d", geo.open);
+          sizeSvg(wave.sheenSvg, geo.width, Math.ceil(4 + ampKey * 2 + 12));
+        }
+        wave.geo = { ampKey: ampKey, repeats: repeats, depth: depth };
+        wave.useAmp = ampKey;
+      }
+
+      function setTransform(el, value) {
+        if (el._t === value) return;
+        el._t = value;
+        el.style.transform = value;
+      }
+
+      function envelope(surface, vw, vh) {
+        var step = 16;
+        var end = vw + 2;
+        var d = "";
+        var x, y, i, wave, localX, s, yy, xx;
+        for (x = -2; x <= end; x += step) {
+          xx = Math.min(x, end);
+          y = Infinity;
+          for (i = 0; i < waves.length; i++) {
+            wave = waves[i];
+            localX = xx - wave.tx;
+            s = Math.sin((localX / wave.wavelength) * Math.PI * 2 + wave.phase);
+            yy = surface + s * wave.useAmp;
+            if (yy < y) y = yy;
+          }
+          d += (d ? "L" : "M") + xx.toFixed(1) + " " + y.toFixed(2);
+          if (xx === end) break;
+        }
+        d += "L" + end.toFixed(1) + " " + (vh + 48).toFixed(0);
+        d += "L-2 " + (vh + 48).toFixed(0) + "Z";
+        return d;
+      }
+
+      function render(now, boot) {
+        var dt = boot ? 16 : Math.min(34, now - lastT || 16);
+        lastT = now;
+
+        var vh = window.innerHeight;
+        var vw = window.innerWidth;
+        var target = window.scrollY / maxScroll;
+        if (target < 0) target = 0;
+        if (target > 1) target = 1;
+
+        var blend = reduce || boot ? 1 : 1 - Math.exp(-dt / 180);
+        fill += (target - fill) * blend;
+        if (Math.abs(target - fill) < 0.0005) fill = target;
+
+        if (!boot) {
+          var instant = (window.scrollY - lastY) / dt * 1000;
+          velocity += (instant - velocity) * (1 - Math.exp(-dt / 90));
+          var energy = Math.min(Math.abs(velocity) / 2600, 1);
+          var settle = energy > slosh ? 150 : 820;
+          slosh += ((reduce ? 0 : energy) - slosh) * (1 - Math.exp(-dt / settle));
+        }
+        lastY = window.scrollY;
+
+        var sc = scale();
+        var amps = waves.map(function (wave) {
+          return (wave.base + slosh * wave.gain) * sc;
+        });
+        var pad = Math.max(amps[0], amps[1]);
+        waves.forEach(function (wave, index) { ensure(wave, amps[index], pad); });
+
+        var cover = pad + 4;
+        var surface = (1 - fill) * (vh + cover) - fill * cover;
+        setTransform(liquidShift, "translate3d(0," + surface.toFixed(2) + "px,0)");
+        setTransform(liquidBody, "translate3d(0," + pad.toFixed(2) + "px,0)");
+        setTransform(invertShift, "translate3d(0," + (-window.scrollY).toFixed(2) + "px,0)");
+
+        waves.forEach(function (wave) {
+          var speed = (wave.speed + slosh * wave.speed) * (reduce ? 0.2 : 1);
+          if (!boot) wave.travel += speed * dt / 1000;
+          wave.tx = -(wave.travel % wave.wavelength);
+          setTransform(
+            wave.root,
+            "translate3d(" + wave.tx.toFixed(2) + "px," + (-(wave.useAmp + 4)).toFixed(2) + "px,0)"
+          );
+        });
+
+        if (clipOK) {
+          var path = envelope(surface, vw, vh);
+          var clip = "path('" + path + "')";
+          if (invert._c !== clip) {
+            invert._c = clip;
+            invert.style.clipPath = clip;
+            invert.style.webkitClipPath = clip;
+          }
+          if (!invert.classList.contains("is-on")) invert.classList.add("is-on");
+        }
+
+        var spout = 18;
+        var len = Math.max(0, surface - spout);
+        var wobble = reduce ? 0 : Math.max(-14, Math.min(14, velocity / 480));
+        var fade = fill >= 0.992 ? 0 : (fill > 0.9 ? (0.992 - fill) / 0.092 : 1);
+        setTransform(stream, "translate3d(" + wobble.toFixed(2) + "px,0,0) scale(" + (1 + slosh * 0.7).toFixed(3) + "," + len.toFixed(2) + ")");
+        setTransform(
+          splash,
+          "translate3d(" + wobble.toFixed(2) + "px," + surface.toFixed(2) + "px,0) scale(" + (0.85 + slosh * 1.5).toFixed(3) + ",1)"
+        );
+        pour.style.opacity = String(fade);
+        pour.style.visibility = fade === 0 ? "hidden" : "visible";
+
+        var deep = fill > 0.92;
+        if (deep !== themed) {
+          themed = deep;
+          theme.setAttribute("content", deep ? "#0369A1" : "#F8FAFC");
+        }
+      }
+
+      measure();
+      fill = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      if (!clipOK) liquid.classList.add("is-soft");
+      render(performance.now(), true);
+      document.documentElement.classList.add("is-ready");
+
+      function loop(now) {
+        if (!running) return;
+        render(now, false);
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          running = false;
+        } else if (!running) {
+          running = true;
+          lastT = performance.now();
+          lastY = window.scrollY;
+          requestAnimationFrame(loop);
+        }
+      });
+
+      window.addEventListener("resize", measure, { passive: true });
+      window.addEventListener("load", measure);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", measure, { passive: true });
+      }
+      if (window.ResizeObserver) {
+        new ResizeObserver(measure).observe(document.body);
+      }
+    }());
+  </script>
 </body>
 </html>
